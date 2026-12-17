@@ -257,10 +257,10 @@ h1,h2,h3,h4{margin:0;line-height:1.1;text-wrap:balance}
 .live-head p{margin:6px 0 0;color:var(--muted)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
 .lc{display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(15,26,58,.05);transition:transform .2s,box-shadow .2s}
-.lc:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
-.lc-top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surf2);border-bottom:3px solid var(--lcol)}
+.lc:hover{box-shadow:var(--shadow)}
+.lc-top{display:flex;align-items:center;gap:10px;min-block-size:calc(2lh + 23px);padding:10px 14px;background:var(--surf2);border-bottom:3px solid var(--lcol);font:500 11.5px/1.45 var(--mono)}
 .lc-top .dots i{width:8px;height:8px}
-.lc-url{font:500 11.5px/1.45 var(--mono);color:var(--ink-2);overflow-wrap:anywhere;min-width:0}
+.lc-url{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--ink-2);overflow-wrap:anywhere;min-width:0}
 .lc-body{display:flex;flex-direction:column;gap:10px;padding:16px;flex:1}
 .lc-body h4{font:800 17px/1.3 var(--sans);color:var(--head)}
 .lc-body p{margin:0;font-size:14px;color:var(--ink-2);line-height:1.55}
