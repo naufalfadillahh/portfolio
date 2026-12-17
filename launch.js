@@ -17,8 +17,8 @@
   function resize() {
     width = innerWidth;
     height = innerHeight;
-    scale = Math.min(width / 520, height / 860, 1.28);
-    const ratio = Math.min(devicePixelRatio, 2);
+    scale = Math.min(width / 360, height / 620, 1.6);
+    const ratio = Math.min(devicePixelRatio, 1.5);
     canvas.width = width * ratio;
     canvas.height = height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -51,46 +51,196 @@
     ctx.restore();
   }
 
+  const clamp = value => Math.max(0, Math.min(1, value));
+  const palette = getComputedStyle(intro);
+  const mesh = index => palette.getPropertyValue('--mesh' + index).trim();
+  const steel = mesh(1);
+  const groundColor = palette.getPropertyValue('--sky').trim();
+  const shadow = warm ? '#211218' : '#0f1a3a';
+  const highlight = warm ? '#c18d7b' : '#87aaca';
+
+  function rect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
+
+  function line(x, y, endX, endY, color, weight = 1) {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(endX, endY);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = weight;
+    ctx.stroke();
+  }
+
+  function light(x, y, radius, color) {
+    const halo = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    halo.addColorStop(0, color);
+    halo.addColorStop(1, color.slice(0, 7) + '00');
+    rect(x - radius, y - radius, 2 * radius, 2 * radius, halo);
+  }
+
+  function landscape(span) {
+    const sky = ctx.createLinearGradient(0, -205, 0, 15);
+    sky.addColorStop(0, glow + '00');
+    sky.addColorStop(.82, glow + '45');
+    sky.addColorStop(1, edge + 'ac');
+    rect(-span, -205, span * 2, 220, sky);
+    for (let layer = 0; layer < 2; layer++) {
+      ctx.beginPath();
+      ctx.moveTo(-span, 25);
+      for (let x = -span; x <= span + 8; x += 8) {
+        const ridge = 11 * Math.sin(x / 53 + layer) + 4 * Math.cos(x / 10) + 2 * Math.sin(x);
+        ctx.lineTo(x, -17 + layer * 20 + ridge);
+      }
+      ctx.lineTo(span, 25);
+      ctx.fillStyle = layer ? shadow : steel;
+      ctx.fill();
+    }
+    const ground = ctx.createLinearGradient(0, 23, 0, 125);
+    ground.addColorStop(0, shadow);
+    ground.addColorStop(.5, warm ? '#29161e' : '#172958');
+    ground.addColorStop(1, groundColor);
+    rect(-span, 23, 2 * span, height / scale);
+    for (let x = 22; x < span; x += 42) {
+      rect(x, 16, 2, 1, edge);
+      rect(-x, 16, 2, 1, edge);
+    }
+  }
+
+  function tower(time) {
+    const release = clamp((time - 440) / 460);
+    rect(-104, -169, 26, 171, shadow);
+    for (let y = -168; y < -1; y += 24) {
+      line(-103, y, -78, y + 24, steel, 3);
+      line(-78, y, -103, y + 24, steel, 3);
+      rect(-108, y, 34, 3, highlight);
+      rect(-106, y + 2, 32, 3, steel);
+    }
+    for (const x of [-105, -80]) {
+      rect(x, -170, 5, 170, steel);
+      rect(x + 3, -170, 1.5, 170, highlight);
+    }
+    rect(-99, -185, 18, 16, steel);
+    rect(-97, -182, 14, 5, edge);
+    rect(-92, -210, 2, 27, highlight);
+    light(-91, -210, 10 + 3 * Math.sin(time / 117), '#ff4331');
+    rect(-93, -212, 4, 4, '#ffafa0');
+    for (const y of [-140, -61]) {
+      ctx.save();
+      ctx.translate(-76, y);
+      ctx.rotate(release * 1.21);
+      const arm = y === -140 ? 57 : 41;
+      line(0, 14, arm - 5, 0, steel, 4);
+      rect(0, -3, arm, 7, steel);
+      rect(0, -3, arm, 1.5, highlight);
+      rect(arm - 4, -5, 5, 10, edge);
+      ctx.restore();
+    }
+  }
+
+  function deck(power, release) {
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      rect(36, 0, 92, 23, shadow);
+      rect(36, 0, 92, 4, highlight);
+      rect(36, 4, 92, 3, steel);
+      for (let x = 43; x < 124; x += 12) {
+        rect(x, -9, 1, 9, highlight);
+        rect(x, 10, 5, 2, edge);
+      }
+      rect(43, -9, 84, 1, highlight);
+      rect(35, -5, 7, 7, steel);
+      ctx.save();
+      ctx.translate(37, 1);
+      ctx.rotate(release * 1.09);
+      line(0, 0, -15, -11, shadow, 7);
+      line(0, 0, -15, -11, highlight, 3);
+      rect(-18, -13, 7, 5, steel);
+      rect(-18, -13, 7, 1.5, edge);
+      ctx.restore();
+      ctx.restore();
+    }
+    rect(-36, 1, 72, 21, shadow);
+    rect(-143, 22, 286, 5, steel);
+    rect(-149, 27, 298, 5, shadow);
+    rect(-154, 32, 308, 1, highlight);
+    light(0, 12, 100, glow + '35');
+    ctx.globalAlpha = power;
+    light(0, 13, 85, glow);
+    ctx.globalAlpha = 1;
+  }
+
+  const smoke = document.createElement('canvas');
+  smoke.width = smoke.height = 96;
+  const brush = smoke.getContext('2d');
+  const mist = brush.createRadialGradient(48, 40, 2, 48, 48, 48);
+  mist.addColorStop(0, '#fffbeecc');
+  mist.addColorStop(.48, warm ? '#c4a29b99' : '#acbed699');
+  mist.addColorStop(1, '#8095b000');
+  brush.fillStyle = mist;
+  brush.fillRect(0, 0, 96, 96);
+
+  function vapor(time) {
+    for (let i = 0; i < 44; i++) {
+      const age = (time - 580 - i * 25) / 1090;
+      if (age < 0 || age > 1) continue;
+      const radius = 11 + Math.sqrt(age) * (37 + 14 * Math.sin(i * 13));
+      const x = (i % 2 ? 1 : -1) * (19 + age * (155 + 49 * Math.cos(i)));
+      const y = 13 - age * age * 45 + 9 * Math.sin(i * 4);
+      ctx.globalAlpha = (1 - age) * .87;
+      ctx.drawImage(smoke, x - radius, y - radius, 2 * radius, radius * 1.74);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function animate(start) {
     function draw(now) {
-      const t = now - start;
-      if (!intro.isConnected || motion.matches || t > 2450) {
+      const time = Math.max(0, now - start);
+      if (!intro.isConnected || motion.matches || time > 2750) {
         intro.remove();
         return;
       }
       if (width !== innerWidth || height !== innerHeight) resize();
-      const thrust = Math.max(0, (t - 1290) / 820) ** 2;
-      const approach = Math.max(0, 1 - t / 950) ** 3;
-      const tilt = .41 + .21 * approach + .15 * thrust;
+      const ignition = clamp((time - 530) / 440);
+      const travel = Math.max(0, (time - 1050) / 1300) ** 2;
+      const altitude = height * travel;
+      const camera = Math.max(0, altitude - 95 * scale) * .12;
+      const turn = clamp((altitude / scale - 200) / 395);
+      const shake = Math.sin(time * .12) * ignition * (1 - clamp(travel * 8));
       ctx.clearRect(0, 0, width, height);
       for (const star of stars) {
-        const drift = (t * .05 + thrust * 530) * star.depth;
-        const x = (star.x * width - drift * .48 % width + width) % width;
-        const y = (star.y * height + drift) % height;
-        const tail = star.depth * (1.7 + thrust * 120);
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x - tail * .48, y + tail);
-        ctx.strokeStyle = 'rgba(237,241,255,' + star.depth * .72 + ')';
-        ctx.lineWidth = star.depth * 1.6;
-        ctx.stroke();
+        const y = star.y * height + camera * star.depth;
+        line(star.x * width, y, star.x * width, y + 1 + travel * star.depth * 16,
+          'rgba(237,241,255,' + star.depth * .75 + ')', star.depth * 1.65);
       }
-      const lift = height * (.2 * approach - thrust * .86);
       ctx.save();
-      ctx.translate(width / 2 - lift * .5, height * .38 + lift);
-      ctx.rotate(tilt);
-      const size = scale * (1.12 + .29 * approach - .18 * Math.min(1, thrust));
-      ctx.scale(size, size);
-      const progress = Math.min(1, t / 1950);
-      const frame = Math.round(progress * 23);
+      ctx.translate(width / 2 + shake, height * .61 + camera);
+      ctx.scale(scale, scale);
+      landscape(width / scale);
+      tower(time);
+      const power = ignition * (1 - clamp(travel * 2));
+      deck(power, clamp((time - 795) / 250));
+      ctx.save();
+      ctx.translate(turn * altitude * .14 / scale, -92 - altitude / scale);
+      ctx.rotate(turn * .23);
+      const frame = Math.round(23 * clamp(travel * 1.65));
       const separation = 27.94 * Math.cos(-.82 + frame * .061);
-      const plume = 99 + thrust * 395;
-      exhaust(-separation, 6.5, plume * .78, t);
-      exhaust(separation, 6.5, plume * .78, t);
-      exhaust(0, 13, plume, t);
+      if (ignition > 0) {
+        const plume = Math.min(36 + altitude / scale, 130 + travel * 135);
+        ctx.globalAlpha = ignition;
+        exhaust(-separation, 6.5, plume * .78, time);
+        exhaust(separation, 6.5, plume * .78, time);
+        exhaust(0, 13, plume, time);
+        ctx.globalAlpha = 1;
+      }
       ctx.drawImage(frames, frame % 6 * 240, Math.floor(frame / 6) * 480,
         240, 480, -60, -120, 120, 240);
       ctx.restore();
+      vapor(time);
+      ctx.restore();
+      canvas.style.opacity = 1 - clamp((time - 1970) / 535);
       requestAnimationFrame(draw);
     }
     requestAnimationFrame(draw);

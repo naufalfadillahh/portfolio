@@ -706,21 +706,24 @@ html{transition:background-color .3s}
 .ico-sun{display:none}
 @media (max-width:860px){.hd-tools{margin-left:auto}}
 #launch-intro{
-  --sky:#070e25;--air:#47cdff;--haze:#223876;--shine:#b8faff;
+  --sky:#070e25;--air:#47cdff;--shine:#b8faff;
   position:fixed;inset:0;z-index:10000;overflow:hidden;color:#fff;
-  background:radial-gradient(ellipse at 50% 53%,var(--haze),var(--sky) 74%);
+  background:
+    radial-gradient(ellipse at 53% 29%,color-mix(in srgb,var(--mesh2) 41%,transparent),transparent 57%),
+    radial-gradient(ellipse at 10% 60%,var(--mesh1),transparent 62%),
+    radial-gradient(ellipse at 94% 58%,var(--mesh5),transparent 65%),
+    linear-gradient(var(--sky),var(--mesh3) 60%,var(--sky));
 }
-[data-theme="dark"] #launch-intro{--sky:#100b14;--air:#ff7f46;--haze:#582332;--shine:#ffe0ae}
-#launch-intro.flying{animation:launch-exit .55s 1.85s ease-in-out both}
+[data-theme="dark"] #launch-intro{--sky:#100b14;--air:#ff7f46;--shine:#ffe0ae}
+#launch-intro.flying{animation:launch-exit .55s 2.15s ease-in-out both}
+#launch-intro::before{
+  content:"";position:absolute;inset:0;opacity:.32;
+  background-image:linear-gradient(#ffffff30 1px,transparent 1px),linear-gradient(90deg,#ffffff30 1px,transparent 1px);
+  background-size:72px 72px;mask-image:radial-gradient(ellipse at 50% 43%,#000,transparent 75%);
+}
 #launch-intro canvas{position:absolute;inset:0;width:100%;height:100%}
-#launch-intro::after{
-  content:"";position:absolute;top:86%;left:50%;transform:translateX(-50%);
-  width:max(155vw,115vh);aspect-ratio:1;border-radius:50%;
-  background:linear-gradient(var(--haze),var(--sky) 5%);
-  box-shadow:inset 0 3px 16px var(--air),0 -2px 4px var(--shine),0 -8px 45px var(--air),0 -40px 140px var(--haze);
-}
 .launch-name{
-  position:absolute;top:70%;left:50%;transform:translateX(-50%);white-space:nowrap;
+  position:absolute;top:76%;left:50%;transform:translateX(-50%);white-space:nowrap;
   font:800 clamp(17px,3.2vmin,28px)/1.4 var(--wide);letter-spacing:-.04em;
 }
 .launch-name::after{
@@ -728,7 +731,7 @@ html{transition:background-color .3s}
   background:linear-gradient(90deg,var(--air),var(--shine));box-shadow:0 0 14px var(--air);
   transform:scaleX(0);transform-origin:left;
 }
-.flying .launch-name::after{animation:launch-progress 1.88s ease-in-out both}
+.flying .launch-name::after{animation:launch-progress 2.2s ease-in-out both}
 @keyframes launch-progress{to{transform:scaleX(1)}}
 @keyframes launch-exit{from{opacity:1}to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#launch-intro{display:none}}
@@ -747,7 +750,7 @@ html{transition:background-color .3s}
     var intro=document.getElementById('launch-intro');
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){intro.remove();return}
     intro.hidden=false;
-    setTimeout(function(){intro.remove()},3200);
+    setTimeout(function(){intro.remove()},3700);
   })();
 </script>
 
