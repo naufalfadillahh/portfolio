@@ -8,6 +8,7 @@
 <meta property="og:description" content="System Analyst, Front-End Developer, dan Programmer bersertifikat BNSP.">
 <meta property="og:image" content="profile.webp">
 <link rel="icon" href="profile.webp">
+<link rel="preload" as="image" href="launch-frames.webp" media="(prefers-reduced-motion: no-preference)">
 <title>Naufal Fadillah | Portofolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -705,27 +706,30 @@ html{transition:background-color .3s}
 .ico-sun{display:none}
 @media (max-width:860px){.hd-tools{margin-left:auto}}
 #launch-intro{
+  --sky:#070e25;--air:#47cdff;--haze:#223876;--shine:#b8faff;
   position:fixed;inset:0;z-index:10000;overflow:hidden;color:#fff;
-  background:radial-gradient(ellipse at 50% 42%,#153b86 0%,#101b47 34%,#05091e 78%);
-  animation:launch-exit .45s 1.55s ease-in both;
+  background:radial-gradient(ellipse at 50% 53%,var(--haze),var(--sky) 74%);
 }
+[data-theme="dark"] #launch-intro{--sky:#100b14;--air:#ff7f46;--haze:#582332;--shine:#ffe0ae}
+#launch-intro.flying{animation:launch-exit .55s 1.85s ease-in-out both}
 #launch-intro canvas{position:absolute;inset:0;width:100%;height:100%}
 #launch-intro::after{
-  content:"";position:absolute;top:87%;left:50%;transform:translateX(-50%);
+  content:"";position:absolute;top:86%;left:50%;transform:translateX(-50%);
   width:max(155vw,115vh);aspect-ratio:1;border-radius:50%;
-  background:linear-gradient(#549fff,#132c78 2%,#060b28 7%);
-  box-shadow:0 -2px 4px #cffaff,0 -8px 38px #327cff,0 -30px 120px #2877ff75;
+  background:linear-gradient(var(--haze),var(--sky) 5%);
+  box-shadow:inset 0 3px 16px var(--air),0 -2px 4px var(--shine),0 -8px 45px var(--air),0 -40px 140px var(--haze);
 }
 .launch-name{
-  position:absolute;top:68%;left:50%;transform:translateX(-50%);white-space:nowrap;
+  position:absolute;top:70%;left:50%;transform:translateX(-50%);white-space:nowrap;
   font:800 clamp(17px,3.2vmin,28px)/1.4 var(--wide);letter-spacing:-.04em;
 }
 .launch-name::after{
-  content:"";display:block;margin:16px auto 0;height:3px;border-radius:3px;
-  background:linear-gradient(90deg,#537fff,#79edff);box-shadow:0 0 14px #53bfff;
-  transform-origin:left;animation:launch-progress 1.5s ease-in-out both;
+  content:"";display:block;margin:16px auto 0;height:2px;border-radius:3px;
+  background:linear-gradient(90deg,var(--air),var(--shine));box-shadow:0 0 14px var(--air);
+  transform:scaleX(0);transform-origin:left;
 }
-@keyframes launch-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.flying .launch-name::after{animation:launch-progress 1.88s ease-in-out both}
+@keyframes launch-progress{to{transform:scaleX(1)}}
 @keyframes launch-exit{from{opacity:1}to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#launch-intro{display:none}}
 </style>
@@ -743,13 +747,14 @@ html{transition:background-color .3s}
     var intro=document.getElementById('launch-intro');
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){intro.remove();return}
     intro.hidden=false;
-    setTimeout(function(){intro.remove()},2400);
+    setTimeout(function(){intro.remove()},3200);
   })();
 </script>
-<script async src="launch.js"></script>
+
 
 <!-- ================= HEADER ================= -->
 <script>(function(){var t;try{t=localStorage.getItem('nf-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t='dark'}document.documentElement.setAttribute('data-theme',t)})();</script>
+<script async src="launch.js"></script>
 
 <div class="progress" id="progress" aria-hidden="true"></div>
 <header class="header gut" id="header">
