@@ -704,12 +704,49 @@ html{transition:background-color .3s}
 :root[data-theme="dark"] .ico-sun{display:inline}:root[data-theme="dark"] .ico-moon{display:none}
 .ico-sun{display:none}
 @media (max-width:860px){.hd-tools{margin-left:auto}}
+#launch-intro{
+  position:fixed;inset:0;z-index:10000;overflow:hidden;color:#fff;
+  background:radial-gradient(ellipse at 50% 42%,#153b86 0%,#101b47 34%,#05091e 78%);
+  animation:launch-exit .45s 1.55s ease-in both;
+}
+#launch-intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#launch-intro::after{
+  content:"";position:absolute;top:87%;left:50%;transform:translateX(-50%);
+  width:max(155vw,115vh);aspect-ratio:1;border-radius:50%;
+  background:linear-gradient(#549fff,#132c78 2%,#060b28 7%);
+  box-shadow:0 -2px 4px #cffaff,0 -8px 38px #327cff,0 -30px 120px #2877ff75;
+}
+.launch-name{
+  position:absolute;top:68%;left:50%;transform:translateX(-50%);white-space:nowrap;
+  font:800 clamp(17px,3.2vmin,28px)/1.4 var(--wide);letter-spacing:-.04em;
+}
+.launch-name::after{
+  content:"";display:block;margin:16px auto 0;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,#537fff,#79edff);box-shadow:0 0 14px #53bfff;
+  transform-origin:left;animation:launch-progress 1.5s ease-in-out both;
+}
+@keyframes launch-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes launch-exit{from{opacity:1}to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#launch-intro{display:none}}
 </style>
 <style>body{margin:0}img{max-width:100%}</style>
 <link rel="stylesheet" href="featured-demo.css">
 <script src="featured-demo.js" defer></script>
 </head>
 <body>
+<div id="launch-intro" role="status" aria-label="Memuat portofolio" hidden>
+  <canvas aria-hidden="true"></canvas>
+  <div class="launch-name">Naufal Fadillah</div>
+</div>
+<script>
+  (function(){
+    var intro=document.getElementById('launch-intro');
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){intro.remove();return}
+    intro.hidden=false;
+    setTimeout(function(){intro.remove()},2400);
+  })();
+</script>
+<script async src="launch.js"></script>
 
 <!-- ================= HEADER ================= -->
 <script>(function(){var t;try{t=localStorage.getItem('nf-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t='dark'}document.documentElement.setAttribute('data-theme',t)})();</script>
