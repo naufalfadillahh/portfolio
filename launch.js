@@ -207,8 +207,6 @@
       const travel = Math.max(0, (time - 1050) / 1300) ** 2;
       const altitude = height * travel;
       const camera = Math.max(0, altitude - 95 * scale) * .12;
-      const turn = clamp((altitude / scale - 200) / 395);
-      const shake = Math.sin(time * .12) * ignition * (1 - clamp(travel * 8));
       ctx.clearRect(0, 0, width, height);
       for (const star of stars) {
         const y = star.y * height + camera * star.depth;
@@ -216,15 +214,14 @@
           'rgba(237,241,255,' + star.depth * .75 + ')', star.depth * 1.65);
       }
       ctx.save();
-      ctx.translate(width / 2 + shake, height * .61 + camera);
+      ctx.translate(width / 2, height * .61 + camera);
       ctx.scale(scale, scale);
       landscape(width / scale);
       tower(time);
       const power = ignition * (1 - clamp(travel * 2));
       deck(power, clamp((time - 795) / 250));
       ctx.save();
-      ctx.translate(turn * altitude * .14 / scale, -92 - altitude / scale);
-      ctx.rotate(turn * .23);
+      ctx.translate(0, -92 - altitude / scale);
       const frame = Math.round(23 * clamp(travel * 1.65));
       const separation = 27.94 * Math.cos(-.82 + frame * .061);
       if (ignition > 0) {
