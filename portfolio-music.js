@@ -27,7 +27,7 @@
     const next = !intro?.isConnected ? 'music' : intro.dataset.startedAt ? 'launch' : '';
     if (!next || next === stage) return;
     stage = next;
-    audio.src = stage === 'launch' ? 'portfolio-liftoff.mp3' : 'portfolio-violin.mp3';
+    audio.src = stage === 'launch' ? 'portfolio-liftoff.mp3' : 'portfolio-jazz-ensemble.mp3';
     audio.loop = stage === 'music';
     audio.volume = stage === 'launch' ? .40 : .63;
     play();
