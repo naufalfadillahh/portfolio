@@ -328,6 +328,8 @@
     if (!intro.isConnected) return;
     document.documentElement.classList.add('launch-reveal');
     intro.classList.add('flying');
-    animate(performance.now());
+    const startedAt = performance.now();
+    intro.dataset.startedAt = startedAt;
+    animate(startedAt);
   }).catch(() => intro.remove());
 })();
