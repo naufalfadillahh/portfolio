@@ -716,7 +716,26 @@ html{transition:background-color .3s}
     linear-gradient(var(--sky),var(--mesh3) 60%,var(--sky));
 }
 [data-theme="dark"] #launch-intro{--sky:#100b14;--air:#ff7f46;--shine:#ffe0ae}
-#launch-intro.flying{animation:launch-exit .55s 2.15s ease-in-out both}
+#launch-intro.flying{animation:launch-exit .9s 2.23s cubic-bezier(.42,0,.25,1) both}
+#launch-intro.flying::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 22%,var(--shine) 0%,transparent 17%),
+    radial-gradient(ellipse at 55% 26%,var(--mesh2) 5%,transparent 48%),
+    radial-gradient(ellipse at 12% 65%,var(--mesh1),transparent 60%),
+    radial-gradient(ellipse at 85% 70%,var(--mesh5),transparent 63%),
+    linear-gradient(150deg,var(--mesh3),var(--mesh4));
+  transform-origin:50% 22%;
+  mask-image:radial-gradient(ellipse 66% 90% at 50% 22%,#000 30%,transparent 100%);
+  animation:launch-glow 1.3s 1.82s cubic-bezier(.3,0,.2,1) both;
+}
+@keyframes launch-glow{
+  0%{opacity:0;transform:scale(.12)}
+  48%{opacity:.94;transform:scale(1.25)}
+  100%{opacity:1;transform:translateY(-12%) scale(2.15)}
+}
+#launch-intro.flying .launch-name{z-index:2;animation:launch-label .48s 2.08s ease-in-out both}
+@keyframes launch-label{to{opacity:0;translate:0 -10px}}
 #launch-intro::before{
   content:"";position:absolute;inset:0;opacity:.32;
   background-image:linear-gradient(#ffffff30 1px,transparent 1px),linear-gradient(90deg,#ffffff30 1px,transparent 1px);
@@ -751,7 +770,7 @@ html{transition:background-color .3s}
     var intro=document.getElementById('launch-intro');
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){intro.remove();return}
     intro.hidden=false;
-    setTimeout(function(){intro.remove()},3700);
+    setTimeout(function(){intro.remove()},4400);
   })();
 </script>
 

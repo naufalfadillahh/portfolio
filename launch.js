@@ -198,7 +198,7 @@
   function animate(start) {
     function draw(now) {
       const time = Math.max(0, now - start);
-      if (!intro.isConnected || motion.matches || time > 2750) {
+      if (!intro.isConnected || motion.matches || time > 3200) {
         intro.remove();
         return;
       }
