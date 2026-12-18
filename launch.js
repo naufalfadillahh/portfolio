@@ -241,6 +241,37 @@
     }
   }
 
+  // Larger billows roll toward the camera and spread from the same exhaust source.
+  const foregroundPuffs = Array.from({length: 42}, (_, i) => ({
+    birth: i < 30 ? 1040 + i * 22 : 1180 + (i - 30) * 31,
+    sweep: (i % 6 - 2.5) * .235 + (noise(i * .83, .6, 78) - .5) * .22,
+    rise: i < 30
+      ? .24 + Math.floor(i / 6) * .205 + noise(i * .71, .3, 86) * .18
+      : -.19 - (i >= 36 ? .24 : 0) - noise(i * .64, .2, 89) * .13,
+    size: .33 + noise(i * .59, .7, 91) * .18,
+    roll: (noise(i * .52, .6, 92) - .5) * 1.1,
+    sprite: smokeSprites[i % smokeSprites.length],
+  }));
+
+  function foregroundVapor(time, camera) {
+    const span = Math.max(width, height * .76);
+    for (const puff of foregroundPuffs) {
+      const age = clamp((time - puff.birth) / 1170);
+      if (!age) continue;
+      const spread = 1 - (1 - age) ** 2;
+      const linger = Math.max(0, time - puff.birth - 1170) / 1100;
+      const x = width / 2 + puff.sweep * width * spread + span * .08 * linger;
+      const y = height * .61 + camera * (1 - spread) - height * puff.rise * spread ** 1.33 - height * .075 * linger;
+      const radius = span * (.025 + puff.size * spread ** 1.55 + .07 * linger);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(puff.roll * spread);
+      ctx.globalAlpha = .76 * smooth(clamp(age * 3.7)) * (1 - .58 * smooth(clamp((time - 2210) / 960)));
+      ctx.drawImage(puff.sprite, -radius, -radius * .73, radius * 2, radius * 1.46);
+      ctx.restore();
+    }
+  }
+
   function animate(start) {
     function draw(now) {
       const time = Math.max(0, now - start);
@@ -283,6 +314,7 @@
       ctx.restore();
       vapor(time, camera);
       ctx.restore();
+      foregroundVapor(time, camera);
       requestAnimationFrame(draw);
     }
     requestAnimationFrame(draw);
