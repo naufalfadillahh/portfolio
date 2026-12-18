@@ -172,58 +172,73 @@
     ctx.globalAlpha = 1;
   }
 
-  const smoke = document.createElement('canvas');
-  smoke.width = smoke.height = 96;
-  const brush = smoke.getContext('2d');
-  const mist = brush.createRadialGradient(48, 40, 2, 48, 48, 48);
-  mist.addColorStop(0, '#fffbeecc');
-  mist.addColorStop(.48, warm ? '#c4a29b99' : '#acbed699');
-  mist.addColorStop(1, '#8095b000');
-  brush.fillStyle = mist;
-  brush.fillRect(0, 0, 96, 96);
+  // Layer coarse billows and fine turbulence into soft, shaded smoke sprites.
+  const smooth = value => value * value * (3 - 2 * value);
+  function noise(x, y, seed) {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const sx = smooth(x - ix), sy = smooth(y - iy);
+    const sample = (u, v) => {
+      const n = Math.sin(u * 127.1 + v * 311.7 + seed * 74.7) * 43758.5453;
+      return n - Math.floor(n);
+    };
+    const top = sample(ix, iy) * (1 - sx) + sample(ix + 1, iy) * sx;
+    const bottom = sample(ix, iy + 1) * (1 - sx) + sample(ix + 1, iy + 1) * sx;
+    return top * (1 - sy) + bottom * sy;
+  }
 
-  function vapor(time) {
-    for (let i = 0; i < 44; i++) {
-      const age = (time - 580 - i * 25) / 1090;
-      if (age < 0 || age > 1) continue;
-      const radius = 11 + Math.sqrt(age) * (37 + 14 * Math.sin(i * 13));
-      const x = (i % 2 ? 1 : -1) * (19 + age * (155 + 49 * Math.cos(i)));
-      const y = 13 - age * age * 45 + 9 * Math.sin(i * 4);
-      ctx.globalAlpha = (1 - age) * .87;
-      ctx.drawImage(smoke, x - radius, y - radius, 2 * radius, radius * 1.74);
+  const tint = warm ? [172, 149, 146] : [150, 167, 184];
+  const smokeSprites = Array.from({length: 4}, (_, seed) => {
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 112;
+    const brush = sprite.getContext('2d');
+    const pixels = brush.createImageData(112, 112);
+    for (let y = 0; y < 112; y++) {
+      for (let x = 0; x < 112; x++) {
+        const u = x / 112, v = y / 112;
+        const coarse = noise(u * 6, v * 6, seed);
+        const fine = noise(u * 13, v * 13, seed + 7);
+        const detail = noise(u * 29, v * 29, seed + 11);
+        const edge = Math.hypot((u - .5) * 2, (v - .5) * 2);
+        const density = smooth(clamp((1 - edge * 1.3 + coarse * .5 + fine * .22 - .42) * 1.5));
+        const lit = noise(u * 6 - .12, v * 6 - .25, seed) - coarse;
+        const shade = 22 * (1 - v) + 34 * lit + 22 * coarse - 19 * fine + 8 * detail;
+        const i = (y * 112 + x) * 4;
+        pixels.data[i] = tint[0] + shade;
+        pixels.data[i + 1] = tint[1] + shade;
+        pixels.data[i + 2] = tint[2] + shade;
+        pixels.data[i + 3] = 255 * density * smooth(clamp((1 - edge) * 4));
+      }
     }
-    ctx.globalAlpha = 1;
-  }
+    brush.putImageData(pixels, 0, 0);
+    return sprite;
+  });
 
-  // Draw the expanding exhaust once at low resolution, then move it as a layer.
-  const cloud = document.createElement('canvas');
-  cloud.width = 720;
-  cloud.height = 540;
-  const haze = cloud.getContext('2d');
-  for (let i = 0; i < 95; i++) {
-    const x = 360 + Math.sin(i * 8.37) * (65 + i * 2.8);
-    const y = 95 + (i * 87 % 405);
-    const radius = 56 + (i * 37 % 112);
-    haze.globalAlpha = .23 + .22 * Math.cos(i * 3.2);
-    haze.drawImage(smoke, x - radius, y - radius, radius * 2, radius * 1.8);
-  }
-  haze.globalCompositeOperation = 'source-atop';
-  const shade = haze.createLinearGradient(0, 0, 0, cloud.height);
-  shade.addColorStop(0, warm ? '#8e666861' : '#6687a66b');
-  shade.addColorStop(1, warm ? '#382830cc' : '#1e345ecc');
-  haze.fillStyle = shade;
-  haze.fillRect(0, 0, cloud.width, cloud.height);
+  const puffs = Array.from({length: 46}, (_, i) => ({
+    birth: 555 + i * 27,
+    side: i % 5 === 0 ? 0 : i % 2 ? -1 : 1,
+    drift: 49 + 73 * noise(i * .63, .2, 12),
+    rise: 105 + 155 * noise(i * .72, .7, 21),
+    size: 53 + 54 * noise(i * .86, .1, 31),
+    life: 1290 + 510 * noise(i * .52, .3, 51),
+    tumble: Math.sin(i * 7.3) * .65,
+    sprite: smokeSprites[i % smokeSprites.length],
+  }));
 
-  function exhaustCloud(time) {
-    const spread = clamp((time - 1580) / 1340);
-    if (!spread) return;
-    const size = 1 - (1 - spread) ** 2;
-    const w = width * (.12 + size * 1.24);
-    const h = height * (.28 + size * 1.17);
-    ctx.save();
-    ctx.globalAlpha = .86 * Math.sin(Math.PI * spread);
-    ctx.drawImage(cloud, (width - w) / 2, height * (.62 - size * .98), w, h);
-    ctx.restore();
+  function vapor(time, camera) {
+    for (const puff of puffs) {
+      const age = (time - puff.birth) / puff.life;
+      if (age <= 0 || age >= 1) continue;
+      const spread = 1 - (1 - age) ** 2;
+      const x = puff.side * (10 + puff.drift * spread) + Math.sin(age * 5 + puff.tumble) * age * 29 + 38 * age * age;
+      const y = 11 - puff.rise * age ** 1.55 - camera / scale * age * .6;
+      const diameter = 13 + puff.size * spread + 23 * age * age;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(age * puff.tumble);
+      ctx.globalAlpha = .61 * smooth(clamp(age / .15)) * (1 - smooth(clamp((age - .26) / .74)));
+      ctx.drawImage(puff.sprite, -diameter, -diameter * .76, 2 * diameter, diameter * 1.52);
+      ctx.restore();
+    }
   }
 
   function animate(start) {
@@ -266,9 +281,8 @@
       ctx.drawImage(frames, frame % 6 * 240, Math.floor(frame / 6) * 480,
         240, 480, -60, -120, 120, 240);
       ctx.restore();
-      vapor(time);
+      vapor(time, camera);
       ctx.restore();
-      exhaustCloud(time);
       requestAnimationFrame(draw);
     }
     requestAnimationFrame(draw);
