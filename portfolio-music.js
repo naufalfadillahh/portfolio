@@ -1,6 +1,6 @@
 (() => {
   const button = document.getElementById('musicBtn');
-  const prompt = document.getElementById('audioUnlock');
+  const prompts = document.querySelectorAll('[data-audio-unlock]');
   const audio = document.getElementById('portfolioMusic');
   const intro = document.getElementById('launch-intro');
   const root = document.documentElement;
@@ -9,7 +9,7 @@
 
   function update() {
     const english = root.lang === 'en';
-    prompt.textContent = english ? 'Tap for audio' : 'Ketuk untuk audio';
+    prompts.forEach(prompt => { prompt.textContent = english ? 'Tap for audio' : 'Ketuk untuk audio'; });
     button.setAttribute('aria-pressed', String(!optedOut));
     button.setAttribute('aria-label', english ? 'Portfolio audio' : 'Audio portofolio');
     button.title = english
@@ -24,9 +24,9 @@
     }
     const requestedStage = stage;
     audio.play().then(() => {
-      prompt.hidden = true;
+      prompts.forEach(prompt => { prompt.hidden = true; });
     }).catch(error => {
-      if (error.name === 'NotAllowedError' && stage === requestedStage && !optedOut) prompt.hidden = false;
+      if (error.name === 'NotAllowedError' && stage === requestedStage && !optedOut) prompts.forEach(prompt => { prompt.hidden = false; });
     });
   }
 
@@ -34,9 +34,9 @@
     const next = !intro?.isConnected ? 'music' : intro.dataset.startedAt ? 'launch' : '';
     if (!next || next === stage) return;
     stage = next;
-    audio.src = stage === 'launch' ? 'portfolio-liftoff.mp3' : 'portfolio-jazz-trio.mp3';
+    audio.src = stage === 'launch' ? 'portfolio-liftoff.mp3' : 'opening-move.mp3';
     audio.loop = stage === 'music';
-    audio.volume = stage === 'launch' ? .40 : .63;
+    audio.volume = stage === 'launch' ? .40 : .75;
     play();
   }
 
@@ -44,7 +44,7 @@
     optedOut = !optedOut;
     if (optedOut) {
       audio.pause();
-      prompt.hidden = true;
+      prompts.forEach(prompt => { prompt.hidden = true; });
     } else play();
     update();
   });
