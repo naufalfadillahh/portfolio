@@ -195,6 +195,37 @@
     ctx.globalAlpha = 1;
   }
 
+  // Draw the expanding exhaust once at low resolution, then move it as a layer.
+  const cloud = document.createElement('canvas');
+  cloud.width = 720;
+  cloud.height = 540;
+  const haze = cloud.getContext('2d');
+  for (let i = 0; i < 95; i++) {
+    const x = 360 + Math.sin(i * 8.37) * (65 + i * 2.8);
+    const y = 95 + (i * 87 % 405);
+    const radius = 56 + (i * 37 % 112);
+    haze.globalAlpha = .23 + .22 * Math.cos(i * 3.2);
+    haze.drawImage(smoke, x - radius, y - radius, radius * 2, radius * 1.8);
+  }
+  haze.globalCompositeOperation = 'source-atop';
+  const shade = haze.createLinearGradient(0, 0, 0, cloud.height);
+  shade.addColorStop(0, warm ? '#8e666861' : '#6687a66b');
+  shade.addColorStop(1, warm ? '#382830cc' : '#1e345ecc');
+  haze.fillStyle = shade;
+  haze.fillRect(0, 0, cloud.width, cloud.height);
+
+  function exhaustCloud(time) {
+    const spread = clamp((time - 1580) / 1340);
+    if (!spread) return;
+    const size = 1 - (1 - spread) ** 2;
+    const w = width * (.12 + size * 1.24);
+    const h = height * (.28 + size * 1.17);
+    ctx.save();
+    ctx.globalAlpha = .86 * Math.sin(Math.PI * spread);
+    ctx.drawImage(cloud, (width - w) / 2, height * (.62 - size * .98), w, h);
+    ctx.restore();
+  }
+
   function animate(start) {
     function draw(now) {
       const time = Math.max(0, now - start);
@@ -237,7 +268,7 @@
       ctx.restore();
       vapor(time);
       ctx.restore();
-      canvas.style.opacity = 1 - clamp((time - 1970) / 535);
+      exhaustCloud(time);
       requestAnimationFrame(draw);
     }
     requestAnimationFrame(draw);
@@ -249,6 +280,7 @@
   }
   frames.decode().then(() => {
     if (!intro.isConnected) return;
+    document.documentElement.classList.add('launch-reveal');
     intro.classList.add('flying');
     animate(performance.now());
   }).catch(() => intro.remove());
